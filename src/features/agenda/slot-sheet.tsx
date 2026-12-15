@@ -2,7 +2,7 @@
 
 import { useActionState, useEffect } from "react";
 import Link from "next/link";
-import { Inbox, Loader2, Lock, MessageCircle, Phone } from "lucide-react";
+import { CalendarPlus, Inbox, Loader2, Lock, MessageCircle, Phone } from "lucide-react";
 import { FormMessage } from "@/components/form-message";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
@@ -20,17 +20,20 @@ export function SlotSheet({
   cell,
   courtName,
   canManage,
+  date,
   onClose,
 }: {
   cell: AgendaCell | null;
   courtName: string;
   canManage: boolean;
+  /** Día de la agenda (AAAA-MM-DD), para cargar una reserva en este turno. */
+  date: string;
   onClose: () => void;
 }) {
   return (
     <Sheet open={cell !== null} onOpenChange={(open) => !open && onClose()}>
       <SheetContent side="right" className="w-full overflow-y-auto p-6 sm:max-w-md">
-        {cell && <SlotDetail cell={cell} courtName={courtName} canManage={canManage} onDone={onClose} />}
+        {cell && <SlotDetail cell={cell} courtName={courtName} canManage={canManage} date={date} onDone={onClose} />}
       </SheetContent>
     </Sheet>
   );
@@ -40,11 +43,13 @@ function SlotDetail({
   cell,
   courtName,
   canManage,
+  date,
   onDone,
 }: {
   cell: AgendaCell;
   courtName: string;
   canManage: boolean;
+  date: string;
   onDone: () => void;
 }) {
   const start = new Date(cell.slot.start);
@@ -106,7 +111,9 @@ function SlotDetail({
               </dl>
             )}
             {b.notes && <p className="bg-muted rounded-md px-3 py-2 text-sm">{b.notes}</p>}
-            <p className="text-muted-foreground text-xs">Cancelar y registrar pagos: pasos 7 y 8.</p>
+            <Button asChild size="sm" variant="outline" className="w-fit">
+              <Link href={`/reservas/${b.id}`}>Ver reserva{canManage ? ", modificar o cancelar" : ""}</Link>
+            </Button>
           </div>
         ) : (
           <div key={b.id} className="grid gap-3 rounded-lg border border-dashed p-4">
@@ -148,12 +155,16 @@ function SlotDetail({
         </div>
       )}
 
-      {cell.state === "free" && canManage && <BlockForm cell={cell} onDone={onDone} />}
-      {cell.state === "free" && (
-        <Button variant="outline" disabled title="Llega en el paso 7">
-          Cargar reserva (paso 7)
+      {cell.state === "free" && canManage && (
+        <Button asChild>
+          <Link
+            href={`/reservas/nueva?${new URLSearchParams({ fecha: date, inicio: cell.slot.start, cancha: cell.courtId })}`}
+          >
+            <CalendarPlus /> Cargar reserva
+          </Link>
         </Button>
       )}
+      {cell.state === "free" && canManage && <BlockForm cell={cell} onDone={onDone} />}
     </div>
   );
 }

@@ -17,7 +17,7 @@ Supabase (PostgreSQL + Auth) · Vercel.
 | 4 | Agenda | ✅ |
 | 5 | Clientes | ✅ |
 | 6 | Solicitudes | ✅ |
-| 7 | Reservas, cancelaciones y bloqueos | Pendiente |
+| 7 | Reservas, cancelaciones y bloqueos | ✅ |
 | 8 | Pagos | Pendiente |
 | 9 | Dashboard y estadísticas | Pendiente |
 | 10 | WhatsApp (preparación) | Pendiente |
@@ -130,6 +130,26 @@ Abrí Solicitudes (`/solicitudes`). Con los datos de ejemplo hay 4 pendientes.
 - **Historial:** las aprobadas, rechazadas y vencidas, con quién y cuándo las resolvió.
 - Las solicitudes cuyo turno ya empezó (o que pasaron el plazo configurado en Horarios) pasan a vencidas
   al abrir la bandeja.
+
+## Cómo probar reservas (paso 7)
+
+Como dueño o administrador:
+
+- **Cargar una reserva a mano:** en la agenda tocá un turno libre y "Cargar reserva" (llega con día, turno,
+  cancha y precio ya elegidos), o andá a Reservas > Nueva reserva. Al cambiar la fecha se actualizan los
+  turnos y las canchas libres. El cliente se busca por teléfono o se crea, igual que en solicitudes.
+- **Ficha de la reserva** (`/reservas/<id>`, también desde la agenda con "Ver reserva"): precio, pagado,
+  saldo, nota e historial de cambios con quién los hizo.
+- **Modificar:** cambiar día, turno, cancha, precio o nota. Si el nuevo horario está ocupado, la base lo
+  impide y se muestra el error.
+- **Cancelar** con motivo: el turno queda libre y la reserva se guarda como cancelada (aparece en la ficha
+  del cliente). Los bloqueos se quitan igual.
+- **Bloquear horarios:** Reservas > Bloquear horarios. Uno o varios turnos seguidos, en una o más canchas.
+  Si alguna está ocupada no se bloquea ninguna y se dice cuál.
+- **Listado:** pestañas Próximas, Pasadas, Canceladas y Bloqueos, con filtro por cancha y día.
+
+Recepción ve todo, y cuando el turno ya empezó marca si **jugaron** o **no vinieron** (puede corregirlo),
+pero no carga, modifica ni cancela reservas.
 
 ## Cómo probar
 

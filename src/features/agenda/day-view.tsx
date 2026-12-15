@@ -138,6 +138,7 @@ export function DayView({ day, courts, canManage }: { day: AgendaDay; courts: Ag
         cell={open}
         courtName={open ? courtName(open.courtId) : ""}
         canManage={canManage}
+        date={day.date}
         onClose={() => setOpen(null)}
       />
     </>

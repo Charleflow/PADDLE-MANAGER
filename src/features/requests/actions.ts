@@ -5,10 +5,9 @@ import { redirect } from "next/navigation";
 import { z } from "zod";
 import type { FormState } from "@/features/auth/schemas";
 import { requirePermission } from "@/lib/auth";
-import { generateSlots } from "@/lib/dates";
 import { parseDbError } from "@/lib/db-errors";
-import { normalizePhone } from "@/lib/phone";
 import { createClient } from "@/lib/supabase/server";
+import { findSlot, getSchedule, resolveCustomer } from "@/features/bookings/server";
 import { approveSchema, newRequestSchema, rejectSchema } from "./schemas";
 
 function refresh() {
@@ -30,62 +29,13 @@ export async function createRequest(
   const supabase = await createClient();
 
   // El horario tiene que ser uno de los turnos de ese día.
-  const { data: s, error: sErr } = await supabase
-    .from("club_settings")
-    .select("time_zone, open_time, close_time, slot_minutes")
-    .eq("id", 1)
-    .single();
-  if (sErr) return { message: parseDbError(sErr).message };
-  const slot = generateSlots(d.date, {
-    openTime: s.open_time.slice(0, 5),
-    closeTime: s.close_time.slice(0, 5),
-    slotMinutes: s.slot_minutes,
-    timeZone: s.time_zone,
-  }).find((x) => x.start.getTime() === new Date(d.start).getTime());
-  if (!slot)
-    return {
-      fieldErrors: { start: ["Ese horario no es un turno de ese día"] },
-    };
-  if (slot.start.getTime() <= Date.now())
-    return { fieldErrors: { start: ["Ese turno ya empezó"] } };
+  const found = findSlot(await getSchedule(supabase), d.date, d.start);
+  if ("fieldErrors" in found) return found;
+  const { slot } = found;
 
-  // Cliente: el elegido, el que ya tiene ese teléfono, o uno nuevo.
-  let customerId = d.customerId;
-  if (!customerId) {
-    const phone = d.phone ? normalizePhone(d.phone) : null;
-    if (d.phone && !phone)
-      return {
-        fieldErrors: { phone: ["Teléfono inválido. Ejemplo: 388 412-3456"] },
-      };
-    if (phone) {
-      const { data: existing } = await supabase
-        .from("customers")
-        .select("id")
-        .eq("phone_e164", phone)
-        .maybeSingle();
-      customerId = existing?.id ?? null;
-    }
-    if (!customerId) {
-      if (!d.fullName || d.fullName.length < 2) {
-        return {
-          fieldErrors: {
-            fullName: [
-              phone
-                ? "Ese teléfono no es de ningún cliente: poné su nombre"
-                : "Poné el nombre o el teléfono del cliente",
-            ],
-          },
-        };
-      }
-      const { data, error } = await supabase
-        .from("customers")
-        .insert({ full_name: d.fullName!, phone_e164: phone })
-        .select("id")
-        .single();
-      if (error) return { message: parseDbError(error).message };
-      customerId = data.id;
-    }
-  }
+  const customer = await resolveCustomer(supabase, d);
+  if (!("id" in customer)) return customer;
+  const customerId = customer.id;
 
   const { error } = await supabase.from("booking_requests").insert({
     customer_id: customerId,

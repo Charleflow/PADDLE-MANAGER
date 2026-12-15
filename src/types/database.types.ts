@@ -431,6 +431,32 @@ isOneToOne: false
         isOneToOne: true
         isSetofReturn: false
       } },
+"create_blocks":
+{ Args: { "p_court_ids": (string)[],"p_ends_at": string,"p_reason"?: string,"p_starts_at": string }; Returns: {
+              "block_reason": string | null,
+"cancel_reason": string | null,
+"cancelled_at": string | null,
+"cancelled_by": string | null,
+"court_id": string,
+"created_at": string,
+"created_by": string | null,
+"customer_id": string | null,
+"ends_at": string,
+"id": string,
+"kind": Database["public"]['Enums']["booking_kind"],
+"notes": string | null,
+"price_cents": number | null,
+"request_id": string | null,
+"starts_at": string,
+"status": Database["public"]['Enums']["booking_status"],
+"updated_at": string
+            }[]
+                          SetofOptions: {
+        from: "*"
+        to: "bookings"
+        isOneToOne: false
+        isSetofReturn: true
+      } },
 "create_booking":
 { Args: { "p_court_id": string,"p_customer_id": string,"p_ends_at": string,"p_notes"?: string,"p_price_cents"?: number,"p_starts_at": string }; Returns: {
               "block_reason": string | null,
@@ -502,7 +528,59 @@ isOneToOne: false
 { Args: { "p_from": string,"p_to": string }; Returns: {
               "day": string,"income_cents": number,"method": Database["public"]['Enums']["payment_method"],"refunds_cents": number
             }[]
-                           }
+                           },
+"set_attendance":
+{ Args: { "p_booking_id": string,"p_status": Database["public"]['Enums']["booking_status"] }; Returns: {
+              "block_reason": string | null,
+"cancel_reason": string | null,
+"cancelled_at": string | null,
+"cancelled_by": string | null,
+"court_id": string,
+"created_at": string,
+"created_by": string | null,
+"customer_id": string | null,
+"ends_at": string,
+"id": string,
+"kind": Database["public"]['Enums']["booking_kind"],
+"notes": string | null,
+"price_cents": number | null,
+"request_id": string | null,
+"starts_at": string,
+"status": Database["public"]['Enums']["booking_status"],
+"updated_at": string
+            }
+                          SetofOptions: {
+        from: "*"
+        to: "bookings"
+        isOneToOne: true
+        isSetofReturn: false
+      } },
+"update_booking":
+{ Args: { "p_booking_id": string,"p_court_id": string,"p_ends_at": string,"p_notes": string,"p_price_cents": number,"p_starts_at": string }; Returns: {
+              "block_reason": string | null,
+"cancel_reason": string | null,
+"cancelled_at": string | null,
+"cancelled_by": string | null,
+"court_id": string,
+"created_at": string,
+"created_by": string | null,
+"customer_id": string | null,
+"ends_at": string,
+"id": string,
+"kind": Database["public"]['Enums']["booking_kind"],
+"notes": string | null,
+"price_cents": number | null,
+"request_id": string | null,
+"starts_at": string,
+"status": Database["public"]['Enums']["booking_status"],
+"updated_at": string
+            }
+                          SetofOptions: {
+        from: "*"
+        to: "bookings"
+        isOneToOne: true
+        isSetofReturn: false
+      } }
           }
           Enums: {
             "app_role": "owner"|"admin"|"staff","booking_kind": "reservation"|"block","booking_status": "confirmed"|"cancelled"|"completed"|"no_show","message_direction": "inbound"|"outbound","payment_method": "cash"|"transfer"|"mercado_pago"|"card"|"other","payment_type": "deposit"|"balance"|"refund","request_source": "whatsapp"|"phone"|"in_person"|"manual","request_status": "pending"|"approved"|"rejected"|"expired"|"withdrawn"
