@@ -19,7 +19,7 @@ Supabase (PostgreSQL + Auth) · Vercel.
 | 6 | Solicitudes | ✅ |
 | 7 | Reservas, cancelaciones y bloqueos | ✅ |
 | 8 | Pagos | ✅ |
-| 9 | Dashboard y estadísticas | Pendiente |
+| 9 | Dashboard y estadísticas | ✅ |
 | 10 | WhatsApp (preparación) | Pendiente |
 | 11 | Despliegue | Pendiente |
 
@@ -166,6 +166,21 @@ pero no carga, modifica ni cancela reservas.
   cambian de día.
 - **Pagos > Por cobrar y devolver:** reservas de hoy o anteriores que deben plata y canceladas con seña a
   devolver.
+
+## Cómo probar el dashboard y las estadísticas (paso 9)
+
+Los datos de ejemplo incluyen un mes de historial (días -30 a -2) con reservas, cancelaciones, ausencias y
+cobros inventados, para que los gráficos tengan algo que mostrar.
+
+- **Inicio:** reservas y turnos libres de hoy, solicitudes pendientes y lo cobrado hoy. "Para atender"
+  avisa solicitudes para las próximas 24 horas, turnos terminados sin marcar asistencia, reservas que
+  deben plata y señas por devolver; cada aviso lleva a donde se resuelve. Cada turno de hoy abre su reserva.
+- **Estadísticas** (dueño y administrador): períodos rápidos (7 días, 30 días, este mes, mes anterior) o
+  fechas a elección. Muestra ocupación, cobrado neto, reservas, precio promedio, cancelaciones y ausencias;
+  gráficos de ocupación y cobros por día (pasá el mouse para ver cada valor); qué horarios se llenan por
+  día de la semana; ocupación por cancha, cobros por medio de pago y clientes frecuentes. Abajo, los datos
+  por día en una tabla.
+- La ocupación es minutos reservados sobre minutos disponibles, sin contar los bloqueados.
 
 ## Cómo probar
 

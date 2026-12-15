@@ -150,3 +150,66 @@ begin
     (b_cancelled, 1000000, 'refund',  'mercado_pago', now());
 end;
 $$;
+
+-- ---------------------------------------------------------------------
+-- Historial de ejemplo (días -30 a -2) para que las estadísticas tengan
+-- datos. Patrón fijo, no aleatorio: más ocupación de tarde-noche y fines
+-- de semana. Montos inventados.
+-- ---------------------------------------------------------------------
+insert into public.customers (id, full_name, phone_e164) values
+  ('10000000-0000-4000-a000-000000000007', 'Diego Flores',    '+5493884100007'),
+  ('10000000-0000-4000-a000-000000000008', 'Camila Ríos',     '+5493884100008'),
+  ('10000000-0000-4000-a000-000000000009', 'Matías Choque',   '+5493884100009'),
+  ('10000000-0000-4000-a000-000000000010', 'Lucía Guerrero',  '+5493884100010'),
+  ('10000000-0000-4000-a000-000000000011', 'Franco Cruz',     '+5493884100011'),
+  ('10000000-0000-4000-a000-000000000012', 'Agustina Zerpa',  '+5493884100012');
+
+do $$
+declare
+  tz constant text := 'America/Argentina/Jujuy';
+  today constant date := (now() at time zone tz)::date;
+  courts uuid[] := array(select id from public.courts order by sort_order);
+  customers uuid[] := array[
+    '10000000-0000-4000-a000-000000000007', '10000000-0000-4000-a000-000000000008',
+    '10000000-0000-4000-a000-000000000009', '10000000-0000-4000-a000-000000000010',
+    '10000000-0000-4000-a000-000000000011', '10000000-0000-4000-a000-000000000012']::uuid[];
+  d date;
+  h int;
+  c int;
+  n int := 0;
+  dow int;
+  price bigint;
+  bid uuid;
+  st public.booking_status;
+begin
+  for d in select generate_series(today - 30, today - 2, interval '1 day')::date loop
+    dow := extract(isodow from d);
+    foreach h in array array[14, 16, 18, 20, 22] loop
+      for c in 1 .. array_length(courts, 1) loop
+        n := n + 1;
+        -- Ocupa casi todo de 18 a 24, la mitad a las 16 y poco a las 14; más los fines de semana.
+        continue when (h = 14 and n % 4 <> 0 and dow < 6)
+                   or (h = 16 and n % 2 = 0 and dow < 6)
+                   or (h >= 18 and n % 7 = 0);
+        price := case when h < 18 then 2400000 else 3000000 end;
+        st := case when n % 23 = 0 then 'no_show' when n % 17 = 0 then 'cancelled' else 'completed' end;
+        insert into public.bookings (court_id, customer_id, starts_at, ends_at, price_cents, status,
+                                     cancelled_at, cancel_reason)
+        values (courts[c], customers[1 + (n * 5 + h) % 6],
+                (d + make_time(h, 0, 0)) at time zone tz,
+                (d + make_time(h, 0, 0) + interval '2 hours') at time zone tz,
+                price, st,
+                case when st = 'cancelled' then (d + time '10:00') at time zone tz end,
+                case when st = 'cancelled' then 'Avisó que no venía' end)
+        returning id into bid;
+        if st = 'completed' then
+          insert into public.payments (booking_id, amount_cents, type, method, paid_at)
+          values (bid, price, 'balance',
+                  (array['cash', 'transfer', 'mercado_pago', 'cash', 'card']::public.payment_method[])[1 + n % 5],
+                  (d + make_time(h, 30, 0)) at time zone tz);
+        end if;
+      end loop;
+    end loop;
+  end loop;
+end;
+$$;

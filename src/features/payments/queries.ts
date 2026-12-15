@@ -46,7 +46,7 @@ export async function getReceivables(today: string) {
     supabase
       .from("booking_balances")
       .select("booking_id, starts_at, status, price_cents, paid_cents, balance_cents")
-      .neq("status", "cancelled")
+      .in("status", ["confirmed", "completed"])
       .gt("balance_cents", 0)
       .lt("starts_at", until)
       .order("starts_at")
