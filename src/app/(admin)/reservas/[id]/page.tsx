@@ -12,6 +12,7 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/com
 import { Skeleton } from "@/components/ui/skeleton";
 import { AttendanceButtons, CancelBookingForm } from "@/features/bookings/booking-actions";
 import { getBooking } from "@/features/bookings/queries";
+import { PaymentsPanel } from "@/features/payments/payments-panel";
 import { BOOKING_STATUS, whatsappHref } from "@/features/customers/labels";
 import { getCurrentUser } from "@/lib/auth";
 import { formatDayShort, formatShortDate, formatTime, todayInBusinessTz } from "@/lib/dates";
@@ -32,6 +33,9 @@ const EVENT_LABEL: Record<string, string> = {
   block_removed: "Bloqueo quitado",
   attendance_set: "Asistencia marcada",
   payment_recorded: "Pago registrado",
+  payment_voided: "Pago anulado",
+  deposit_retained: "Seña retenida por el complejo",
+  deposit_released: "Seña vuelve a figurar a devolver",
 };
 const ATTENDANCE: Record<string, string> = { completed: "jugaron", no_show: "no vinieron", confirmed: "sin marcar" };
 
@@ -51,7 +55,7 @@ async function Detail({ params, searchParams }: Pick<PageProps<"/reservas/[id]">
   if (!UUID.test(id)) notFound();
   const [user, data, query] = await Promise.all([getCurrentUser(), getBooking(id), searchParams]);
   if (!data) notFound();
-  const { booking: b, events, paidCents, balanceCents } = data;
+  const { booking: b, events, paidCents, balanceCents, payments } = data;
   const start = new Date(b.starts_at);
   const end = new Date(b.ends_at);
   const isBlock = b.kind === "block";
@@ -138,9 +142,9 @@ async function Detail({ params, searchParams }: Pick<PageProps<"/reservas/[id]">
                   <dd className="text-base font-semibold">{formatARS(paidCents)}</dd>
                 </div>
                 <div>
-                  <dt className="text-muted-foreground text-xs">{b.status === "cancelled" ? "A devolver" : "Saldo"}</dt>
+                  <dt className="text-muted-foreground text-xs">{b.status === "cancelled" ? (b.deposit_retained ? "Retenido" : "A devolver") : "Saldo"}</dt>
                   <dd className="text-base font-semibold">
-                    {balanceCents == null ? "—" : formatARS(Math.abs(balanceCents))}
+                    {balanceCents == null ? "—" : formatARS(b.deposit_retained ? paidCents : Math.abs(balanceCents))}
                   </dd>
                 </div>
               </dl>
@@ -177,6 +181,27 @@ async function Detail({ params, searchParams }: Pick<PageProps<"/reservas/[id]">
         </CardContent>
       </Card>
 
+      {!isBlock && (
+        <Card>
+          <CardHeader>
+            <CardTitle>Pagos</CardTitle>
+            <CardDescription>Señas, saldos y devoluciones de esta reserva</CardDescription>
+          </CardHeader>
+          <CardContent>
+            <PaymentsPanel
+              bookingId={b.id}
+              status={b.status}
+              priceCents={b.price_cents}
+              paidCents={paidCents}
+              retained={b.deposit_retained}
+              payments={payments}
+              canVoid={can(user.role, "voidPayments")}
+              canManage={canManage}
+            />
+          </CardContent>
+        </Card>
+      )}
+
       <Card>
         <CardHeader>
           <CardTitle>Historial</CardTitle>
@@ -185,12 +210,13 @@ async function Detail({ params, searchParams }: Pick<PageProps<"/reservas/[id]">
         <CardContent className="p-0">
           <ul className="divide-y border-t">
             {events.map((e) => {
-              const payload = (e.payload ?? {}) as { status?: string; reason?: string };
+              const payload = (e.payload ?? {}) as { status?: string; reason?: string; amount_cents?: number; type?: string };
               return (
                 <li key={e.id} className="flex flex-wrap justify-between gap-2 px-6 py-3 text-sm">
                   <span>
                     {EVENT_LABEL[e.action] ?? e.action}
                     {e.action === "attendance_set" && payload.status && `: ${ATTENDANCE[payload.status] ?? payload.status}`}
+                    {payload.amount_cents != null && ` · ${payload.type === "refund" ? "−" : ""}${formatARS(payload.amount_cents)}`}
                     {payload.reason && ` · ${payload.reason}`}
                   </span>
                   <span className="text-muted-foreground">

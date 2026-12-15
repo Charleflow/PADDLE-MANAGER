@@ -119,14 +119,14 @@ isOneToOne: false
                   ]
                 },"bookings": {
                   Row: {
-                    "block_reason": string | null,"cancel_reason": string | null,"cancelled_at": string | null,"cancelled_by": string | null,"court_id": string,"created_at": string,"created_by": string | null,"customer_id": string | null,"ends_at": string,"id": string,"kind": Database["public"]['Enums']["booking_kind"],"notes": string | null,"price_cents": number | null,"request_id": string | null,"starts_at": string,"status": Database["public"]['Enums']["booking_status"],"updated_at": string
+                    "block_reason": string | null,"cancel_reason": string | null,"cancelled_at": string | null,"cancelled_by": string | null,"court_id": string,"created_at": string,"created_by": string | null,"customer_id": string | null,"deposit_retained": boolean,"ends_at": string,"id": string,"kind": Database["public"]['Enums']["booking_kind"],"notes": string | null,"price_cents": number | null,"request_id": string | null,"starts_at": string,"status": Database["public"]['Enums']["booking_status"],"updated_at": string
                   }
                   ComputedFields: never
                   Insert: {
-                    "block_reason"?: string | null,"cancel_reason"?: string | null,"cancelled_at"?: string | null,"cancelled_by"?: string | null,"court_id": string,"created_at"?: string,"created_by"?: string | null,"customer_id"?: string | null,"ends_at": string,"id"?: string,"kind"?: Database["public"]['Enums']["booking_kind"],"notes"?: string | null,"price_cents"?: number | null,"request_id"?: string | null,"starts_at": string,"status"?: Database["public"]['Enums']["booking_status"],"updated_at"?: string
+                    "block_reason"?: string | null,"cancel_reason"?: string | null,"cancelled_at"?: string | null,"cancelled_by"?: string | null,"court_id": string,"created_at"?: string,"created_by"?: string | null,"customer_id"?: string | null,"deposit_retained"?: boolean,"ends_at": string,"id"?: string,"kind"?: Database["public"]['Enums']["booking_kind"],"notes"?: string | null,"price_cents"?: number | null,"request_id"?: string | null,"starts_at": string,"status"?: Database["public"]['Enums']["booking_status"],"updated_at"?: string
                   }
                   Update: {
-                    "block_reason"?: string | null,"cancel_reason"?: string | null,"cancelled_at"?: string | null,"cancelled_by"?: string | null,"court_id"?: string,"created_at"?: string,"created_by"?: string | null,"customer_id"?: string | null,"ends_at"?: string,"id"?: string,"kind"?: Database["public"]['Enums']["booking_kind"],"notes"?: string | null,"price_cents"?: number | null,"request_id"?: string | null,"starts_at"?: string,"status"?: Database["public"]['Enums']["booking_status"],"updated_at"?: string
+                    "block_reason"?: string | null,"cancel_reason"?: string | null,"cancelled_at"?: string | null,"cancelled_by"?: string | null,"court_id"?: string,"created_at"?: string,"created_by"?: string | null,"customer_id"?: string | null,"deposit_retained"?: boolean,"ends_at"?: string,"id"?: string,"kind"?: Database["public"]['Enums']["booking_kind"],"notes"?: string | null,"price_cents"?: number | null,"request_id"?: string | null,"starts_at"?: string,"status"?: Database["public"]['Enums']["booking_status"],"updated_at"?: string
                   }
                   Relationships: [
                     {
@@ -217,14 +217,14 @@ isOneToOne: false
                   ]
                 },"payments": {
                   Row: {
-                    "amount_cents": number,"booking_id": string,"created_at": string,"id": string,"method": Database["public"]['Enums']["payment_method"],"notes": string | null,"paid_at": string,"recorded_by": string | null,"type": Database["public"]['Enums']["payment_type"]
+                    "amount_cents": number,"booking_id": string,"created_at": string,"id": string,"method": Database["public"]['Enums']["payment_method"],"notes": string | null,"paid_at": string,"recorded_by": string | null,"type": Database["public"]['Enums']["payment_type"],"void_reason": string | null,"voided_at": string | null,"voided_by": string | null
                   }
                   ComputedFields: never
                   Insert: {
-                    "amount_cents": number,"booking_id": string,"created_at"?: string,"id"?: string,"method": Database["public"]['Enums']["payment_method"],"notes"?: string | null,"paid_at"?: string,"recorded_by"?: string | null,"type": Database["public"]['Enums']["payment_type"]
+                    "amount_cents": number,"booking_id": string,"created_at"?: string,"id"?: string,"method": Database["public"]['Enums']["payment_method"],"notes"?: string | null,"paid_at"?: string,"recorded_by"?: string | null,"type": Database["public"]['Enums']["payment_type"],"void_reason"?: string | null,"voided_at"?: string | null,"voided_by"?: string | null
                   }
                   Update: {
-                    "amount_cents"?: number,"booking_id"?: string,"created_at"?: string,"id"?: string,"method"?: Database["public"]['Enums']["payment_method"],"notes"?: string | null,"paid_at"?: string,"recorded_by"?: string | null,"type"?: Database["public"]['Enums']["payment_type"]
+                    "amount_cents"?: number,"booking_id"?: string,"created_at"?: string,"id"?: string,"method"?: Database["public"]['Enums']["payment_method"],"notes"?: string | null,"paid_at"?: string,"recorded_by"?: string | null,"type"?: Database["public"]['Enums']["payment_type"],"void_reason"?: string | null,"voided_at"?: string | null,"voided_by"?: string | null
                   }
                   Relationships: [
                     {
@@ -242,6 +242,12 @@ isOneToOne: false
     },{
       foreignKeyName: "payments_recorded_by_fkey"
       columns: ["recorded_by"]
+isOneToOne: false
+      referencedRelation: "profiles"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "payments_voided_by_fkey"
+      columns: ["voided_by"]
 isOneToOne: false
       referencedRelation: "profiles"
       referencedColumns: ["id"]
@@ -363,6 +369,7 @@ isOneToOne: false
 "created_at": string,
 "created_by": string | null,
 "customer_id": string | null,
+"deposit_retained": boolean,
 "ends_at": string,
 "id": string,
 "kind": Database["public"]['Enums']["booking_kind"],
@@ -389,6 +396,7 @@ isOneToOne: false
 "created_at": string,
 "created_by": string | null,
 "customer_id": string | null,
+"deposit_retained": boolean,
 "ends_at": string,
 "id": string,
 "kind": Database["public"]['Enums']["booking_kind"],
@@ -415,6 +423,7 @@ isOneToOne: false
 "created_at": string,
 "created_by": string | null,
 "customer_id": string | null,
+"deposit_retained": boolean,
 "ends_at": string,
 "id": string,
 "kind": Database["public"]['Enums']["booking_kind"],
@@ -441,6 +450,7 @@ isOneToOne: false
 "created_at": string,
 "created_by": string | null,
 "customer_id": string | null,
+"deposit_retained": boolean,
 "ends_at": string,
 "id": string,
 "kind": Database["public"]['Enums']["booking_kind"],
@@ -467,6 +477,7 @@ isOneToOne: false
 "created_at": string,
 "created_by": string | null,
 "customer_id": string | null,
+"deposit_retained": boolean,
 "ends_at": string,
 "id": string,
 "kind": Database["public"]['Enums']["booking_kind"],
@@ -499,6 +510,27 @@ isOneToOne: false
 "quote_price":
 { Args: { "p_court_id": string,"p_starts_at": string }; Returns: number
                            },
+"record_payment":
+{ Args: { "p_amount_cents": number,"p_booking_id": string,"p_method": Database["public"]['Enums']["payment_method"],"p_notes"?: string,"p_type": Database["public"]['Enums']["payment_type"] }; Returns: {
+              "amount_cents": number,
+"booking_id": string,
+"created_at": string,
+"id": string,
+"method": Database["public"]['Enums']["payment_method"],
+"notes": string | null,
+"paid_at": string,
+"recorded_by": string | null,
+"type": Database["public"]['Enums']["payment_type"],
+"void_reason": string | null,
+"voided_at": string | null,
+"voided_by": string | null
+            }
+                          SetofOptions: {
+        from: "*"
+        to: "payments"
+        isOneToOne: true
+        isSetofReturn: false
+      } },
 "reject_request":
 { Args: { "p_reason"?: string,"p_request_id": string }; Returns: {
               "booking_id": string | null,
@@ -539,6 +571,34 @@ isOneToOne: false
 "created_at": string,
 "created_by": string | null,
 "customer_id": string | null,
+"deposit_retained": boolean,
+"ends_at": string,
+"id": string,
+"kind": Database["public"]['Enums']["booking_kind"],
+"notes": string | null,
+"price_cents": number | null,
+"request_id": string | null,
+"starts_at": string,
+"status": Database["public"]['Enums']["booking_status"],
+"updated_at": string
+            }
+                          SetofOptions: {
+        from: "*"
+        to: "bookings"
+        isOneToOne: true
+        isSetofReturn: false
+      } },
+"set_deposit_retained":
+{ Args: { "p_booking_id": string,"p_retained": boolean }; Returns: {
+              "block_reason": string | null,
+"cancel_reason": string | null,
+"cancelled_at": string | null,
+"cancelled_by": string | null,
+"court_id": string,
+"created_at": string,
+"created_by": string | null,
+"customer_id": string | null,
+"deposit_retained": boolean,
 "ends_at": string,
 "id": string,
 "kind": Database["public"]['Enums']["booking_kind"],
@@ -565,6 +625,7 @@ isOneToOne: false
 "created_at": string,
 "created_by": string | null,
 "customer_id": string | null,
+"deposit_retained": boolean,
 "ends_at": string,
 "id": string,
 "kind": Database["public"]['Enums']["booking_kind"],
@@ -578,6 +639,27 @@ isOneToOne: false
                           SetofOptions: {
         from: "*"
         to: "bookings"
+        isOneToOne: true
+        isSetofReturn: false
+      } },
+"void_payment":
+{ Args: { "p_payment_id": string,"p_reason"?: string }; Returns: {
+              "amount_cents": number,
+"booking_id": string,
+"created_at": string,
+"id": string,
+"method": Database["public"]['Enums']["payment_method"],
+"notes": string | null,
+"paid_at": string,
+"recorded_by": string | null,
+"type": Database["public"]['Enums']["payment_type"],
+"void_reason": string | null,
+"voided_at": string | null,
+"voided_by": string | null
+            }
+                          SetofOptions: {
+        from: "*"
+        to: "payments"
         isOneToOne: true
         isSetofReturn: false
       } }

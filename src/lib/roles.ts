@@ -20,6 +20,8 @@ export const PERMISSIONS = {
   manageBookings: ["owner", "admin"],
   /** Cargar solicitudes y clientes, registrar pagos. */
   operateFrontDesk: ["owner", "admin", "staff"],
+  /** Anular un pago cargado por error. */
+  voidPayments: ["owner"],
   /** Ver ingresos y estadísticas. */
   viewStats: ["owner", "admin"],
 } as const satisfies Record<string, readonly AppRole[]>;

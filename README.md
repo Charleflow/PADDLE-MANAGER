@@ -18,7 +18,7 @@ Supabase (PostgreSQL + Auth) · Vercel.
 | 5 | Clientes | ✅ |
 | 6 | Solicitudes | ✅ |
 | 7 | Reservas, cancelaciones y bloqueos | ✅ |
-| 8 | Pagos | Pendiente |
+| 8 | Pagos | ✅ |
 | 9 | Dashboard y estadísticas | Pendiente |
 | 10 | WhatsApp (preparación) | Pendiente |
 | 11 | Despliegue | Pendiente |
@@ -150,6 +150,22 @@ Como dueño o administrador:
 
 Recepción ve todo, y cuando el turno ya empezó marca si **jugaron** o **no vinieron** (puede corregirlo),
 pero no carga, modifica ni cancela reservas.
+
+## Cómo probar pagos (paso 8)
+
+- **Cobrar:** en la ficha de una reserva (Reservas o la agenda > "Ver reserva") está la sección Pagos. Propone
+  seña si no pagó nada o el saldo que falta, con el monto ya cargado. Elegí el medio (efectivo,
+  transferencia, Mercado Pago, tarjeta u otro) y una nota opcional. Todos los roles cobran.
+- **Controles:** no deja cobrar más que el saldo ni devolver más de lo cobrado, y no deja cobrar una
+  reserva cancelada. Queda registrado quién cobró.
+- **Cancelada con seña:** aparece "A devolver". Se registra la devolución, o el dueño/administrador marca
+  **Retener seña** si la política es quedarse con ella (se puede deshacer).
+- **Anular un pago** cargado por error: solo el dueño, con motivo. No se borra: queda tachado y deja de
+  contar en saldos y caja.
+- **Pagos > Caja del día:** cobrado, devuelto y neto, por medio de pago y con cada movimiento. Las flechas
+  cambian de día.
+- **Pagos > Por cobrar y devolver:** reservas de hoy o anteriores que deben plata y canceladas con seña a
+  devolver.
 
 ## Cómo probar
 

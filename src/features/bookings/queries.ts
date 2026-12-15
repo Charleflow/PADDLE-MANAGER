@@ -67,11 +67,11 @@ export async function listActiveCourts() {
 
 export async function getBooking(id: string) {
   const supabase = await createClient();
-  const [bookingRes, eventsRes, balanceRes] = await Promise.all([
+  const [bookingRes, eventsRes, balanceRes, paymentsRes] = await Promise.all([
     supabase
       .from("bookings")
       .select(
-        "id, kind, status, starts_at, ends_at, price_cents, notes, block_reason, cancel_reason, cancelled_at, created_at, court_id, request_id, courts(name), customers(id, full_name, phone_e164)",
+        "id, kind, status, starts_at, ends_at, price_cents, notes, block_reason, cancel_reason, cancelled_at, created_at, court_id, request_id, deposit_retained, courts(name), customers(id, full_name, phone_e164)",
       )
       .eq("id", id)
       .maybeSingle(),
@@ -81,13 +81,19 @@ export async function getBooking(id: string) {
       .eq("booking_id", id)
       .order("created_at", { ascending: false }),
     supabase.from("booking_balances").select("paid_cents, balance_cents").eq("booking_id", id).maybeSingle(),
+    supabase
+      .from("payments")
+      .select("id, amount_cents, type, method, paid_at, notes, voided_at, void_reason, profiles:recorded_by(full_name)")
+      .eq("booking_id", id)
+      .order("paid_at"),
   ]);
-  for (const r of [bookingRes, eventsRes, balanceRes]) if (r.error) throw r.error;
+  for (const r of [bookingRes, eventsRes, balanceRes, paymentsRes]) if (r.error) throw r.error;
   if (!bookingRes.data) return null;
   return {
     booking: bookingRes.data,
     events: eventsRes.data ?? [],
     paidCents: balanceRes.data?.paid_cents ?? 0,
     balanceCents: balanceRes.data?.balance_cents ?? null,
+    payments: (paymentsRes.data ?? []).map(({ profiles, ...p }) => ({ ...p, recorder: profiles?.full_name ?? null })),
   };
 }

@@ -47,6 +47,7 @@ export async function getCustomerDetail(id: string) {
       .from("payments")
       .select("id, amount_cents, type, method, paid_at, booking_id, bookings!inner(customer_id, starts_at)")
       .eq("bookings.customer_id", id)
+      .is("voided_at", null)
       .order("paid_at", { ascending: false })
       .limit(100),
   ]);
