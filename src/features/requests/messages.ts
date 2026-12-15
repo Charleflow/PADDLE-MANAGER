@@ -8,11 +8,11 @@ import { formatARS } from "@/lib/money";
  */
 type Slot = { startsAt: string; endsAt: string };
 
-function firstName(fullName: string) {
+export function firstName(fullName: string) {
   return fullName.trim().split(/\s+/)[0] ?? "";
 }
 
-function slotText({ startsAt, endsAt }: Slot) {
+export function slotText({ startsAt, endsAt }: Slot) {
   const start = new Date(startsAt);
   return `${formatDayShort(start)} de ${formatTime(start)} a ${formatTime(new Date(endsAt))}`;
 }

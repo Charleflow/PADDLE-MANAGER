@@ -8,6 +8,7 @@ import { NewRequestForm } from "@/features/requests/new-request-form";
 import { getNewRequestContext } from "@/features/requests/queries";
 import { requirePermission } from "@/lib/auth";
 import { todayInBusinessTz } from "@/lib/dates";
+import { getInboxMessage } from "@/features/whatsapp/queries";
 
 export const metadata: Metadata = { title: "Nueva solicitud" };
 
@@ -35,8 +36,10 @@ export default function Page({ searchParams }: PageProps<"/solicitudes/nueva">) 
 
 async function Form({ searchParams }: Pick<PageProps<"/solicitudes/nueva">, "searchParams">) {
   await requirePermission("operateFrontDesk");
-  const { cliente, fecha } = await searchParams;
-  const customerId = typeof cliente === "string" && UUID.test(cliente) ? cliente : null;
+  const { cliente, fecha, mensaje } = await searchParams;
+  const message = typeof mensaje === "string" && UUID.test(mensaje) ? await getInboxMessage(mensaje) : null;
+  const customerId =
+    typeof cliente === "string" && UUID.test(cliente) ? cliente : (message?.customerId ?? null);
   const ctx = await getNewRequestContext(customerId);
   const now = new Date();
   const today = todayInBusinessTz(now);
@@ -49,6 +52,7 @@ async function Form({ searchParams }: Pick<PageProps<"/solicitudes/nueva">, "sea
       today={today}
       now={now.getTime()}
       initialDate={initialDate}
+      message={message}
     />
   );
 }

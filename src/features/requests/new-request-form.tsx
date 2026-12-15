@@ -23,6 +23,8 @@ type Props = {
   /** Momento de carga de la página, para ocultar los turnos que ya empezaron. */
   now: number;
   initialDate?: string;
+  /** Mensaje de WhatsApp del que se carga la solicitud. */
+  message?: { id: string; body: string; name: string | null; phone: string } | null;
 };
 
 function FieldError({ id, errors }: { id: string; errors?: string[] }) {
@@ -34,10 +36,10 @@ function FieldError({ id, errors }: { id: string; errors?: string[] }) {
   );
 }
 
-export function NewRequestForm({ schedule, courts, customer, today, now, initialDate }: Props) {
+export function NewRequestForm({ schedule, courts, customer, today, now, initialDate, message }: Props) {
   const [state, action, pending] = useActionState<FormState, FormData>(createRequest, {});
-  const [fullName, setFullName] = useState("");
-  const [phone, setPhone] = useState("");
+  const [fullName, setFullName] = useState(message?.name ?? "");
+  const [phone, setPhone] = useState(message ? formatPhone(message.phone) : "");
   const [date, setDate] = useState(initialDate ?? today);
   const [start, setStart] = useState("");
   const [courtId, setCourtId] = useState("");
@@ -53,6 +55,13 @@ export function NewRequestForm({ schedule, courts, customer, today, now, initial
 
   return (
     <form action={action} className="grid gap-6">
+      {message && (
+        <figure className="bg-muted/50 grid gap-1 rounded-lg border px-4 py-3 text-sm">
+          <input type="hidden" name="messageId" value={message.id} />
+          <figcaption className="text-muted-foreground text-xs">Mensaje recibido por WhatsApp</figcaption>
+          <blockquote className="whitespace-pre-line">{message.body}</blockquote>
+        </figure>
+      )}
       <fieldset className="grid gap-4">
         <legend className="mb-2 text-sm font-semibold">Cliente</legend>
         {customer ? (

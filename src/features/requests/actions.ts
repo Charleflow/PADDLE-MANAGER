@@ -37,15 +37,27 @@ export async function createRequest(
   if (!("id" in customer)) return customer;
   const customerId = customer.id;
 
-  const { error } = await supabase.from("booking_requests").insert({
-    customer_id: customerId,
-    court_id: d.courtId,
-    starts_at: slot.start.toISOString(),
-    ends_at: slot.end.toISOString(),
-    source: d.source,
-    notes: d.notes,
-  });
+  const { data: created, error } = await supabase
+    .from("booking_requests")
+    .insert({
+      customer_id: customerId,
+      court_id: d.courtId,
+      starts_at: slot.start.toISOString(),
+      ends_at: slot.end.toISOString(),
+      source: d.source,
+      notes: d.notes,
+    })
+    .select("id")
+    .single();
   if (error) return { message: parseDbError(error).message };
+
+  // Si salió de un mensaje de WhatsApp, queda atendido y vinculado.
+  if (d.messageId) {
+    await supabase
+      .from("whatsapp_messages")
+      .update({ status: "handled", request_id: created.id, customer_id: customerId })
+      .eq("id", d.messageId);
+  }
 
   refresh();
   redirect("/solicitudes?cargada=1");

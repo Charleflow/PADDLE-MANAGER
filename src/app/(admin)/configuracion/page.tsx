@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { ChevronRight, Clock, LandPlot, Tag, UserCog } from "lucide-react";
+import { ChevronRight, Clock, LandPlot, MessageCircle, Tag, UserCog } from "lucide-react";
 import { Guarded } from "@/components/layout/guarded";
 import { PageHeader } from "@/components/layout/page-header";
 import { Badge } from "@/components/ui/badge";
@@ -13,6 +13,7 @@ const SECTIONS = [
   { href: "/configuracion/canchas", title: "Canchas", description: "Nombre, orden y canchas fuera de servicio", icon: LandPlot, ready: true },
   { href: "/configuracion/horarios", title: "Horarios y turnos", description: "Apertura, cierre y duración de los turnos", icon: Clock, ready: true },
   { href: "/configuracion/precios", title: "Precios", description: "Precio por turno según horario, día y cancha", icon: Tag, ready: true },
+  { href: "/configuracion/whatsapp", title: "WhatsApp", description: "Conexión con WhatsApp Cloud API y plantillas", icon: MessageCircle, ready: true },
 ];
 
 export default function Page() {

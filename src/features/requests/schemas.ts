@@ -26,6 +26,8 @@ export const newRequestSchema = z.object({
   courtId: z.preprocess(emptyToNull, z.uuid().nullable()).default(null),
   source: z.enum(REQUEST_SOURCES, "Elegí por dónde llegó"),
   notes: optionalText(500),
+  /** Mensaje de WhatsApp del que sale la solicitud (queda vinculado y atendido). */
+  messageId: z.preprocess(emptyToNull, z.uuid().nullable()).default(null),
 });
 
 /** Monto en pesos como lo escribe la gente; vacío = sin precio. */

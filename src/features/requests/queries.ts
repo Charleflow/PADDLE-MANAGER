@@ -139,7 +139,7 @@ export async function getDecidedRequest(id: string) {
   const { data, error } = await supabase
     .from("booking_requests")
     .select(
-      "id, status, starts_at, ends_at, rejection_reason, customers(full_name, phone_e164), courts(name), bookings!booking_requests_booking_id_fkey(price_cents)",
+      "id, status, customer_id, starts_at, ends_at, rejection_reason, customers(full_name, phone_e164), courts(name), bookings!booking_requests_booking_id_fkey(price_cents)",
     )
     .eq("id", id)
     .in("status", ["approved", "rejected"])

@@ -20,7 +20,7 @@ Supabase (PostgreSQL + Auth) · Vercel.
 | 7 | Reservas, cancelaciones y bloqueos | ✅ |
 | 8 | Pagos | ✅ |
 | 9 | Dashboard y estadísticas | ✅ |
-| 10 | WhatsApp (preparación) | Pendiente |
+| 10 | WhatsApp (preparación) | ✅ |
 | 11 | Despliegue | Pendiente |
 
 ## Requisitos
@@ -182,6 +182,39 @@ cobros inventados, para que los gráficos tengan algo que mostrar.
   por día en una tabla.
 - La ocupación es minutos reservados sobre minutos disponibles, sin contar los bloqueados.
 
+## Cómo probar WhatsApp (paso 10)
+
+La integración con WhatsApp Cloud API queda lista pero **apagada**: sin credenciales la app funciona igual y
+los avisos se mandan con el botón "Avisar por WhatsApp" (abre el chat con el texto escrito).
+
+- **Configuración › WhatsApp** (dueño): muestra qué variables están cargadas (nunca su valor), la URL del
+  webhook, los pasos para conectar la cuenta de Meta y las plantillas a crear.
+- **Solicitudes › WhatsApp:** bandeja con los mensajes que llegan. "Cargar solicitud" abre el formulario con
+  el teléfono, el nombre y el mensaje; al guardarla, el mensaje queda atendido y vinculado. Si no era un
+  pedido, "Marcar atendido". Si el teléfono es de un cliente, se muestra su nombre.
+- Con `WHATSAPP_ACCESS_TOKEN` y `WHATSAPP_PHONE_NUMBER_ID` cargadas, al aprobar o rechazar aparece
+  "Enviar desde la app": dentro de las 24 h del último mensaje del cliente va como texto; si no, con la
+  plantilla aprobada en Meta. Queda registrado y no se manda dos veces.
+
+Probar la bandeja en local sin cuenta de Meta: agregá a `.env.local` un secreto y un token cualquiera
+(solo para tu máquina) y la clave secreta local de Supabase (`npm run db:status` › "Secret key"):
+
+```bash
+SUPABASE_SECRET_KEY=<Secret key de db:status>
+WHATSAPP_APP_SECRET=prueba-local
+WHATSAPP_VERIFY_TOKEN=prueba-local
+```
+
+Con la app corriendo (`npm run dev`), simulá un mensaje firmado como lo firma Meta:
+
+```bash
+node --env-file=.env.local scripts/simular-webhook.mjs "+54 9 388 412-3456" "Hola, ¿hay turno mañana a las 20?" "Martina"
+```
+
+Y aparece en Solicitudes › WhatsApp. También podés comprobar la verificación de Meta:
+`curl "http://localhost:3000/api/webhooks/whatsapp?hub.mode=subscribe&hub.verify_token=prueba-local&hub.challenge=123"`
+devuelve `123`. Un aviso sin firma válida devuelve 401.
+
 ## Cómo probar
 
 ```bash
@@ -292,6 +325,8 @@ En el panel de Supabase del proyecto real:
 - Authentication > URL Configuration: poner la URL de Vercel como Site URL y agregar
   `https://<tu-dominio>/auth/confirmar` en Redirect URLs.
 - El primer usuario que crees queda como dueño.
+- WhatsApp (opcional): cargar en Vercel las variables `WHATSAPP_*` y `SUPABASE_SECRET_KEY`, y seguir
+  Configuración › WhatsApp.
 
 ## Convenciones
 

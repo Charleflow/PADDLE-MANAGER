@@ -16,6 +16,10 @@ import { getCurrentUser } from "@/lib/auth";
 import { formatDayShort, formatShortDate, formatTime, todayInBusinessTz } from "@/lib/dates";
 import { can } from "@/lib/roles";
 import { cn } from "@/lib/utils";
+import { Inbox as WhatsAppInbox } from "@/features/whatsapp/inbox";
+import { countInbox, getInbox, sentForRequest } from "@/features/whatsapp/queries";
+import { SendDecisionButton } from "@/features/whatsapp/send-button";
+import { getSendConfig, getWebhookConfig } from "@/lib/whatsapp/config";
 
 export const metadata: Metadata = { title: "Solicitudes" };
 
@@ -44,7 +48,8 @@ export default function Page({ searchParams }: PageProps<"/solicitudes">) {
 
 async function Requests({ searchParams }: Pick<PageProps<"/solicitudes">, "searchParams">) {
   const params = await searchParams;
-  const history = params.vista === "historial";
+  const view = params.vista === "historial" ? "historial" : params.vista === "whatsapp" ? "whatsapp" : "pendientes";
+  const unread = await countInbox();
   const resolved = typeof params.resuelta === "string" && UUID.test(params.resuelta) ? params.resuelta : null;
 
   return (
@@ -58,8 +63,9 @@ async function Requests({ searchParams }: Pick<PageProps<"/solicitudes">, "searc
       {resolved && <DecidedNotice id={resolved} />}
       <nav className="bg-muted inline-flex w-fit rounded-lg p-1 text-sm" aria-label="Vista">
         {[
-          { href: "/solicitudes", label: "Pendientes", active: !history },
-          { href: "/solicitudes?vista=historial", label: "Historial", active: history },
+          { href: "/solicitudes", label: "Pendientes", active: view === "pendientes" },
+          { href: "/solicitudes?vista=whatsapp", label: "WhatsApp", active: view === "whatsapp", count: unread },
+          { href: "/solicitudes?vista=historial", label: "Historial", active: view === "historial" },
         ].map((t) => (
           <Link
             key={t.href}
@@ -71,10 +77,15 @@ async function Requests({ searchParams }: Pick<PageProps<"/solicitudes">, "searc
             )}
           >
             {t.label}
+            {"count" in t && t.count ? (
+              <span className="bg-primary text-primary-foreground ml-1.5 rounded-full px-1.5 py-0.5 text-xs tabular-nums">
+                {t.count}
+              </span>
+            ) : null}
           </Link>
         ))}
       </nav>
-      {history ? <History /> : <Pending />}
+      {view === "historial" ? <History /> : view === "whatsapp" ? <WhatsApp /> : <Pending />}
     </div>
   );
 }
@@ -115,6 +126,11 @@ async function Pending() {
       ))}
     </div>
   );
+}
+
+async function WhatsApp() {
+  const messages = await getInbox();
+  return <WhatsAppInbox messages={messages} configured={getWebhookConfig() !== null} />;
 }
 
 async function History() {
@@ -159,6 +175,7 @@ async function DecidedNotice({ id }: { id: string }) {
   const r = await getDecidedRequest(id);
   if (!r || !r.customers) return null;
   const approved = r.status === "approved";
+  const canSend = getSendConfig() !== null;
   const phone = r.customers.phone_e164;
   const slot = { startsAt: r.starts_at, endsAt: r.ends_at, customerName: r.customers.full_name };
   const text = approved
@@ -174,7 +191,9 @@ async function DecidedNotice({ id }: { id: string }) {
           : `Solicitud de ${r.customers.full_name} rechazada.`}
       </div>
       <p className="bg-background/60 rounded-md border px-3 py-2 text-sm">{text}</p>
-      {phone ? (
+      {phone && canSend ? (
+        <SendDecisionButton requestId={r.id} alreadySent={Boolean(await sentForRequest(r.id))} />
+      ) : phone ? (
         <Button asChild size="sm" className="w-fit">
           <a href={whatsappMessageHref(phone, text)} target="_blank" rel="noreferrer">
             <MessageCircle /> Avisar por WhatsApp
