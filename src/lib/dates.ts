@@ -98,3 +98,27 @@ export function formatLongDate(date: Date): string {
 export function formatSlot(slot: Slot): string {
   return `${formatTime(slot.start)} a ${formatTime(slot.end)}`;
 }
+
+/**
+ * Día de la semana (0 = domingo) y hora local de un instante: "2|18:00".
+ * Sirve para buscar el precio de un turno en la grilla de precios.
+ */
+export function localKey(iso: string, timeZone: string = BUSINESS_TZ): string {
+  const parts = new Intl.DateTimeFormat("en-US", {
+    timeZone,
+    weekday: "short",
+    hour: "2-digit",
+    minute: "2-digit",
+    hourCycle: "h23",
+  }).formatToParts(new Date(iso));
+  const get = (t: string) => parts.find((p) => p.type === t)?.value ?? "";
+  const dow = ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"].indexOf(get("weekday"));
+  return `${dow}|${get("hour")}:${get("minute")}`;
+}
+
+/** "martes 15/12" */
+export function formatDayShort(date: Date): string {
+  const weekday = new Intl.DateTimeFormat(LOCALE, { timeZone: BUSINESS_TZ, weekday: "long" }).format(date);
+  const dm = new Intl.DateTimeFormat(LOCALE, { timeZone: BUSINESS_TZ, day: "2-digit", month: "2-digit" }).format(date);
+  return `${weekday} ${dm}`;
+}

@@ -1,5 +1,5 @@
 import "server-only";
-import { generateSlots } from "@/lib/dates";
+import { generateSlots, localKey } from "@/lib/dates";
 import { createClient } from "@/lib/supabase/server";
 import { addDays } from "./calendar";
 import {
@@ -18,19 +18,6 @@ export type AgendaData = {
   days: AgendaDay[];
   timeZone: string;
 };
-
-function localKey(iso: string, timeZone: string) {
-  const parts = new Intl.DateTimeFormat("en-US", {
-    timeZone,
-    weekday: "short",
-    hour: "2-digit",
-    minute: "2-digit",
-    hourCycle: "h23",
-  }).formatToParts(new Date(iso));
-  const get = (t: string) => parts.find((p) => p.type === t)?.value ?? "";
-  const dow = ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"].indexOf(get("weekday"));
-  return `${dow}|${get("hour")}:${get("minute")}`;
-}
 
 /** Todo lo que la agenda necesita para los días [from, to] (AAAA-MM-DD, hora del complejo). */
 export async function getAgendaData(from: string, to: string): Promise<AgendaData> {

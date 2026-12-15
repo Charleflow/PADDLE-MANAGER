@@ -16,7 +16,7 @@ Supabase (PostgreSQL + Auth) · Vercel.
 | 3 | Canchas y configuración | ✅ |
 | 4 | Agenda | ✅ |
 | 5 | Clientes | ✅ |
-| 6 | Solicitudes | Pendiente |
+| 6 | Solicitudes | ✅ |
 | 7 | Reservas, cancelaciones y bloqueos | Pendiente |
 | 8 | Pagos | Pendiente |
 | 9 | Dashboard y estadísticas | Pendiente |
@@ -110,6 +110,26 @@ Abrí Clientes (`/clientes`). Todos los roles pueden ver, crear y editar cliente
   historial de reservas (incluidas las canceladas con su motivo), solicitudes y pagos. Desde la agenda,
   tocar el nombre de una reserva abre esta ficha.
 - Los clientes no se borran: su historial de reservas y pagos se conserva siempre.
+
+## Cómo probar solicitudes (paso 6)
+
+Abrí Solicitudes (`/solicitudes`). Con los datos de ejemplo hay 4 pendientes.
+
+- **Nueva solicitud:** cargá un pedido que llegó por WhatsApp, teléfono o en persona. Poné el teléfono: si
+  ya es de un cliente se usa su ficha; si no, con el nombre se crea el cliente. Elegí fecha, turno (solo
+  aparecen los que no empezaron) y cancha o "Cualquiera". Desde la ficha de un cliente, el botón
+  "Nueva solicitud" la abre con el cliente ya elegido. Todos los roles pueden cargar solicitudes.
+- **Bandeja:** las pendientes, agrupadas por día. Cada una muestra si hay cancha libre, quién ocupa cada
+  cancha, el precio de cada una y si otra solicitud pide el mismo horario.
+- **Aprobar** (dueño o administrador): propone la cancha pedida o la primera libre, con su precio
+  (editable). Si cambiás de cancha, avisa que el cliente pidió otra. Al confirmar se crea la reserva; si
+  justo alguien ocupó ese turno, la base lo impide y se muestra el error.
+- **Rechazar:** con un motivo opcional.
+- Después de aprobar o rechazar aparece el mensaje para el cliente y el botón **Avisar por WhatsApp**, que
+  abre WhatsApp con el texto escrito (todavía sin la API: lo enviás vos).
+- **Historial:** las aprobadas, rechazadas y vencidas, con quién y cuándo las resolvió.
+- Las solicitudes cuyo turno ya empezó (o que pasaron el plazo configurado en Horarios) pasan a vencidas
+  al abrir la bandeja.
 
 ## Cómo probar
 
