@@ -11,7 +11,7 @@ Supabase (PostgreSQL + Auth) · Vercel.
 | Paso | Módulo | Estado |
 | --- | --- | --- |
 | 0 | Base del proyecto | ✅ |
-| 1 | Base de datos (tablas, reglas, RLS) | Pendiente |
+| 1 | Base de datos (tablas, reglas, RLS) | ✅ |
 | 2 | Login y permisos | Pendiente |
 | 3 | Canchas y configuración | Pendiente |
 | 4 | Agenda | Pendiente |
@@ -27,7 +27,7 @@ Supabase (PostgreSQL + Auth) · Vercel.
 
 - Node.js 22 o superior (`node --version`)
 - Git
-- Docker Desktop, abierto (solo para la base local, desde el paso 1)
+- Docker Desktop, abierto (para la base de datos local)
 
 El CLI de Supabase viene incluido como dependencia del proyecto: no hace falta instalarlo aparte.
 
@@ -62,18 +62,76 @@ npm run check     # los tres juntos
 npm run build     # compilación de producción, igual que en Vercel
 ```
 
-## Base de datos local (desde el paso 1)
+## Base de datos local (paso 1)
+
+Necesitás Docker Desktop abierto.
 
 ```bash
 npm run db:start   # levanta Supabase en Docker (la primera vez tarda varios minutos)
-npm run db:status  # muestra la API URL y la Publishable key para .env.local
-npm run db:reset   # recrea la base desde supabase/migrations y supabase/seed.sql
-npm run db:test    # tests de la base (pgTAP)
-npm run db:types   # regenera los tipos de TypeScript desde la base
+npm run db:status  # muestra "API URL" y "Publishable key"
+```
+
+Copiá esos dos valores en `.env.local`:
+
+```
+NEXT_PUBLIC_SUPABASE_URL=http://127.0.0.1:54321
+NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY=<la Publishable key que muestra db:status>
+```
+
+Reiniciá `npm run dev`: la tarjeta "Conexión a Supabase" pasa a "Configurada".
+
+Otros comandos:
+
+```bash
+npm run db:reset   # borra la base local y la recrea desde migraciones + datos de prueba
+npm run db:test    # tests de la base (pgTAP): superposición, permisos, saldos
+npm run db:types   # regenera src/types/database.types.ts después de cambiar el esquema
 npm run db:stop
 ```
 
 Supabase Studio (panel visual de la base local) queda en http://127.0.0.1:54323.
+
+### Usuarios de prueba (solo base local)
+
+Contraseña para los tres: `padel-local-123`
+
+| Email | Rol |
+| --- | --- |
+| dueno@padel.local | Dueño: todo, incluida la configuración y los usuarios |
+| admin@padel.local | Administrador: aprueba, cancela, bloquea, carga reservas |
+| recepcion@padel.local | Recepción: ve la agenda, carga clientes, solicitudes y pagos |
+
+Los datos de prueba (`supabase/seed.sql`) se arman alrededor del día de hoy: reservas en las dos canchas,
+un bloqueo, una cancelada, solicitudes pendientes (una choca con una reserva) y pagos. Los precios de
+ejemplo ($ 24.000 y $ 30.000) son inventados para probar.
+
+### Qué garantiza la base
+
+- **No hay reservas superpuestas** en una misma cancha: lo impide una restricción de PostgreSQL
+  (`bookings_no_overlap`), así que vale aunque dos personas confirmen a la vez. Un turno 16 a 18 y otro
+  18 a 20 no chocan. Los bloqueos cuentan como ocupado.
+- **Las cancelaciones no se borran**: cambian de estado y guardan fecha, motivo y quién canceló. Nadie
+  puede borrar reservas, solicitudes ni pagos desde la app.
+- **Solicitudes separadas de reservas**: `booking_requests` guarda lo pedido (pueden pisarse entre sí) y
+  `approve_request()` crea la reserva confirmada solo si el horario está libre.
+- **Permisos en la base** (Row Level Security): sin sesión de un usuario del personal no se ve nada.
+- **Auditoría**: aprobar, rechazar, cancelar y bloquear queda en `booking_events` con quién lo hizo.
+- **El primer usuario** que se cree en un proyecto nuevo queda como dueño; los siguientes, como recepción.
+
+### Operaciones disponibles (funciones SQL)
+
+| Función | Quién | Qué hace |
+| --- | --- | --- |
+| `approve_request(solicitud, cancha?, precio?, notas?)` | dueño, admin | Crea la reserva y aprueba la solicitud |
+| `reject_request(solicitud, motivo?)` | dueño, admin | Rechaza la solicitud |
+| `create_booking(cancha, cliente, inicio, fin, precio?, notas?)` | dueño, admin | Carga una reserva a mano |
+| `create_block(cancha, inicio, fin, motivo?)` | dueño, admin | Bloquea un horario |
+| `cancel_booking(reserva, motivo?)` | dueño, admin | Cancela una reserva o quita un bloqueo |
+| `expire_requests()` | personal | Vence solicitudes cuyo horario ya pasó |
+| `occupancy_stats(desde, hasta)` | personal | Minutos disponibles, bloqueados y reservados por día y cancha |
+| `revenue_stats(desde, hasta)` | personal | Ingresos y devoluciones por día y medio de pago |
+
+Vista `booking_balances`: precio, cobrado y saldo de cada reserva.
 
 ## Estructura
 
