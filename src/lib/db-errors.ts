@@ -8,12 +8,13 @@ export type DbErrorCode =
   | "not_found"
   | "invalid_state"
   | "court_required"
+  | "court_inactive"
   | "forbidden"
   | "unknown";
 
 type PostgrestLikeError = { code?: string; message?: string; hint?: string | null } | null | undefined;
 
-const KNOWN: ReadonlySet<string> = new Set(["slot_taken", "not_found", "invalid_state", "court_required", "forbidden"]);
+const KNOWN: ReadonlySet<string> = new Set(["slot_taken", "not_found", "invalid_state", "court_required", "court_inactive", "forbidden"]);
 
 export function parseDbError(error: PostgrestLikeError): { code: DbErrorCode; message: string } {
   if (!error) return { code: "unknown", message: "Ocurrió un error inesperado" };

@@ -10,9 +10,9 @@ export const metadata: Metadata = { title: "Configuración" };
 
 const SECTIONS = [
   { href: "/configuracion/usuarios", title: "Usuarios y roles", description: "Quién entra al sistema y qué puede hacer", icon: UserCog, ready: true },
-  { href: null, title: "Canchas", description: "Nombre, orden y canchas fuera de servicio", icon: LandPlot, ready: false },
-  { href: null, title: "Horarios y turnos", description: "Apertura, cierre y duración de los turnos", icon: Clock, ready: false },
-  { href: null, title: "Precios", description: "Precio por turno según horario, día y cancha", icon: Tag, ready: false },
+  { href: "/configuracion/canchas", title: "Canchas", description: "Nombre, orden y canchas fuera de servicio", icon: LandPlot, ready: true },
+  { href: "/configuracion/horarios", title: "Horarios y turnos", description: "Apertura, cierre y duración de los turnos", icon: Clock, ready: true },
+  { href: "/configuracion/precios", title: "Precios", description: "Precio por turno según horario, día y cancha", icon: Tag, ready: true },
 ];
 
 export default function Page() {

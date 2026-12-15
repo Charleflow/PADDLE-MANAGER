@@ -48,7 +48,7 @@ $$;
 update public.profiles set role = 'admin' where id = '00000000-0000-4000-a000-000000000002';
 
 -- ---------------------------------------------------------------------
--- Precios de ejemplo (valores inventados para probar; se cargan los reales en el paso 3)
+-- Precios de ejemplo (valores inventados para probar; los reales se cargan en Configuración > Precios)
 -- ---------------------------------------------------------------------
 insert into public.price_rules (weekday, from_time, to_time, amount_cents) values
   (null, '14:00', '18:00', 2400000),  -- $ 24.000 tarde

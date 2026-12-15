@@ -13,7 +13,7 @@ Supabase (PostgreSQL + Auth) · Vercel.
 | 0 | Base del proyecto | ✅ |
 | 1 | Base de datos (tablas, reglas, RLS) | ✅ |
 | 2 | Login y permisos | ✅ |
-| 3 | Canchas y configuración | Pendiente |
+| 3 | Canchas y configuración | ✅ |
 | 4 | Agenda | Pendiente |
 | 5 | Clientes | Pendiente |
 | 6 | Solicitudes | Pendiente |
@@ -70,6 +70,18 @@ npm run dev
 
 **Recuperar contraseña en local:** los emails no salen a Internet; los ves en Mailpit,
 http://127.0.0.1:54324.
+
+## Cómo probar la configuración (paso 3)
+
+Entrá como dueño y abrí Configuración:
+
+- **Canchas:** agregá una, cambiale el nombre o ponela fuera de servicio. Una cancha fuera de servicio
+  no acepta reservas ni bloqueos nuevos. Las canchas no se borran, para no perder el historial.
+- **Horarios y turnos:** cambiá apertura, cierre o duración y mirá a la derecha cómo quedan los turnos
+  antes de guardar. Si definís un plazo de vencimiento, las solicitudes nuevas vencen solas.
+- **Precios:** cargá reglas por franja horaria, día y cancha. La grilla de abajo muestra el precio de
+  cada turno y avisa si queda alguno sin precio. Si dos reglas se pisan, gana la más específica
+  (cancha puntual, después día puntual, después la franja más corta).
 
 ## Cómo probar
 
@@ -146,7 +158,9 @@ ejemplo ($ 24.000 y $ 30.000) son inventados para probar.
 | `create_booking(cancha, cliente, inicio, fin, precio?, notas?)` | dueño, admin | Carga una reserva a mano |
 | `create_block(cancha, inicio, fin, motivo?)` | dueño, admin | Bloquea un horario |
 | `cancel_booking(reserva, motivo?)` | dueño, admin | Cancela una reserva o quita un bloqueo |
-| `expire_requests()` | personal | Vence solicitudes cuyo horario ya pasó |
+| `expire_requests()` | personal | Vence solicitudes cuyo horario o plazo ya pasó |
+| `quote_price(cancha, inicio)` | personal | Precio de un turno según las reglas |
+| `price_matrix()` | personal | Precio de cada turno por día y cancha |
 | `occupancy_stats(desde, hasta)` | personal | Minutos disponibles, bloqueados y reservados por día y cancha |
 | `revenue_stats(desde, hasta)` | personal | Ingresos y devoluciones por día y medio de pago |
 

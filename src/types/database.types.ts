@@ -237,14 +237,14 @@ isOneToOne: false
                   ]
                 },"price_rules": {
                   Row: {
-                    "active": boolean,"amount_cents": number,"court_id": string | null,"created_at": string,"from_time": string,"id": string,"to_time": string,"weekday": number | null
+                    "active": boolean,"amount_cents": number,"court_id": string | null,"created_at": string,"from_time": string,"id": string,"label": string | null,"to_time": string,"updated_at": string,"weekday": number | null
                   }
                   ComputedFields: never
                   Insert: {
-                    "active"?: boolean,"amount_cents": number,"court_id"?: string | null,"created_at"?: string,"from_time": string,"id"?: string,"to_time": string,"weekday"?: number | null
+                    "active"?: boolean,"amount_cents": number,"court_id"?: string | null,"created_at"?: string,"from_time": string,"id"?: string,"label"?: string | null,"to_time": string,"updated_at"?: string,"weekday"?: number | null
                   }
                   Update: {
-                    "active"?: boolean,"amount_cents"?: number,"court_id"?: string | null,"created_at"?: string,"from_time"?: string,"id"?: string,"to_time"?: string,"weekday"?: number | null
+                    "active"?: boolean,"amount_cents"?: number,"court_id"?: string | null,"created_at"?: string,"from_time"?: string,"id"?: string,"label"?: string | null,"to_time"?: string,"updated_at"?: string,"weekday"?: number | null
                   }
                   Relationships: [
                     {
@@ -432,6 +432,14 @@ isOneToOne: false
 { Args: { "p_from": string,"p_to": string }; Returns: {
               "available_minutes": number,"blocked_minutes": number,"booked_minutes": number,"court_id": string,"court_name": string,"day": string
             }[]
+                           },
+"price_matrix":
+{ Args: Record<PropertyKey, never>; Returns: {
+              "amount_cents": number,"court_id": string,"start_time": string,"weekday": number
+            }[]
+                           },
+"quote_price":
+{ Args: { "p_court_id": string,"p_starts_at": string }; Returns: number
                            },
 "reject_request":
 { Args: { "p_reason"?: string,"p_request_id": string }; Returns: {
