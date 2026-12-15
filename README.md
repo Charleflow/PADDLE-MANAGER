@@ -14,7 +14,7 @@ Supabase (PostgreSQL + Auth) · Vercel.
 | 1 | Base de datos (tablas, reglas, RLS) | ✅ |
 | 2 | Login y permisos | ✅ |
 | 3 | Canchas y configuración | ✅ |
-| 4 | Agenda | Pendiente |
+| 4 | Agenda | ✅ |
 | 5 | Clientes | Pendiente |
 | 6 | Solicitudes | Pendiente |
 | 7 | Reservas, cancelaciones y bloqueos | Pendiente |
@@ -82,6 +82,20 @@ Entrá como dueño y abrí Configuración:
 - **Precios:** cargá reglas por franja horaria, día y cancha. La grilla de abajo muestra el precio de
   cada turno y avisa si queda alguno sin precio. Si dos reglas se pisan, gana la más específica
   (cancha puntual, después día puntual, después la franja más corta).
+
+## Cómo probar la agenda (paso 4)
+
+Abrí Agenda (`/agenda`):
+
+- **Día:** las canchas en columnas (en celular, una pestaña por cancha). Cada turno muestra si está libre
+  (con su precio), reservado o bloqueado. Un globito naranja indica solicitudes pendientes para ese turno.
+  Tocá un turno para ver el detalle: cliente, teléfono con botón de WhatsApp, precio, pagado y saldo.
+- **Bloquear:** como dueño o administrador, tocá un turno libre, escribí el motivo y bloquealo. Para
+  quitarlo, tocá el bloqueo. Recepción ve la agenda pero no puede bloquear.
+- **Semana:** un punto por cancha en cada turno (lleno = reservado, gris = bloqueado).
+- **Mes:** reservas y ocupación de cada día. Tocá un día para ir a su vista diaria.
+- Las flechas, el botón Hoy y el selector de fecha cambian de día, semana o mes. La URL guarda la vista
+  (`/agenda?vista=semana&fecha=2026-12-15`), así que se puede compartir o dejar en favoritos.
 
 ## Cómo probar
 
