@@ -15,7 +15,7 @@ Supabase (PostgreSQL + Auth) · Vercel.
 | 2 | Login y permisos | ✅ |
 | 3 | Canchas y configuración | ✅ |
 | 4 | Agenda | ✅ |
-| 5 | Clientes | Pendiente |
+| 5 | Clientes | ✅ |
 | 6 | Solicitudes | Pendiente |
 | 7 | Reservas, cancelaciones y bloqueos | Pendiente |
 | 8 | Pagos | Pendiente |
@@ -96,6 +96,20 @@ Abrí Agenda (`/agenda`):
 - **Mes:** reservas y ocupación de cada día. Tocá un día para ir a su vista diaria.
 - Las flechas, el botón Hoy y el selector de fecha cambian de día, semana o mes. La URL guarda la vista
   (`/agenda?vista=semana&fecha=2026-12-15`), así que se puede compartir o dejar en favoritos.
+
+## Cómo probar clientes (paso 5)
+
+Abrí Clientes (`/clientes`). Todos los roles pueden ver, crear y editar clientes.
+
+- **Buscar:** por nombre (`mart`) o por parte del teléfono (`410 0003`). Cada fila muestra la próxima
+  reserva, si tiene solicitudes pendientes y cuánto debe.
+- **Nuevo cliente:** el teléfono se acepta como lo dicta la gente (`0388 15-412-3456`, `388 4123456`) y se
+  guarda como `+5493884123456`, el formato que usa WhatsApp. Si el teléfono ya es de otro cliente, avisa y
+  ofrece ir a su ficha, para no duplicarlo.
+- **Ficha:** totales (reservas, canceladas, no vino, pagado, debe), botones de WhatsApp y llamar, y el
+  historial de reservas (incluidas las canceladas con su motivo), solicitudes y pagos. Desde la agenda,
+  tocar el nombre de una reserva abre esta ficha.
+- Los clientes no se borran: su historial de reservas y pagos se conserva siempre.
 
 ## Cómo probar
 

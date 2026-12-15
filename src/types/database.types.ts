@@ -101,6 +101,12 @@ isOneToOne: false
       foreignKeyName: "booking_requests_customer_id_fkey"
       columns: ["customer_id"]
 isOneToOne: false
+      referencedRelation: "customer_summaries"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "booking_requests_customer_id_fkey"
+      columns: ["customer_id"]
+isOneToOne: false
       referencedRelation: "customers"
       referencedColumns: ["id"]
     },{
@@ -140,6 +146,12 @@ isOneToOne: false
       columns: ["created_by"]
 isOneToOne: false
       referencedRelation: "profiles"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "bookings_customer_id_fkey"
+      columns: ["customer_id"]
+isOneToOne: false
+      referencedRelation: "customer_summaries"
       referencedColumns: ["id"]
     },{
       foreignKeyName: "bookings_customer_id_fkey"
@@ -285,6 +297,12 @@ isOneToOne: false
       foreignKeyName: "whatsapp_messages_customer_id_fkey"
       columns: ["customer_id"]
 isOneToOne: false
+      referencedRelation: "customer_summaries"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "whatsapp_messages_customer_id_fkey"
+      columns: ["customer_id"]
+isOneToOne: false
       referencedRelation: "customers"
       referencedColumns: ["id"]
     },{
@@ -314,9 +332,23 @@ isOneToOne: false
       foreignKeyName: "bookings_customer_id_fkey"
       columns: ["customer_id"]
 isOneToOne: false
+      referencedRelation: "customer_summaries"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "bookings_customer_id_fkey"
+      columns: ["customer_id"]
+isOneToOne: false
       referencedRelation: "customers"
       referencedColumns: ["id"]
     }
+                  ]
+                },"customer_summaries": {
+                  Row: {
+                    "bookings_count": number | null,"cancelled_count": number | null,"created_at": string,"due_cents": number | null,"email": string | null,"full_name": string,"id": string,"last_played_at": string | null,"next_booking_at": string | null,"no_show_count": number | null,"notes": string | null,"paid_cents": number | null,"pending_requests": number | null,"phone_e164": string | null
+                  }
+                  ComputedFields: never
+                  Relationships: [
+                    
                   ]
                 }
           }

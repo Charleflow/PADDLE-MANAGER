@@ -66,7 +66,7 @@ export async function getAgendaData(from: string, to: string): Promise<AgendaDat
     supabase
       .from("bookings")
       .select(
-        "id, court_id, kind, status, starts_at, ends_at, price_cents, notes, block_reason, customers(full_name, phone_e164)",
+        "id, court_id, kind, status, starts_at, ends_at, price_cents, notes, block_reason, customer_id, customers(full_name, phone_e164)",
       )
       .neq("status", "cancelled")
       .lt("starts_at", rangeEnd)
@@ -99,6 +99,7 @@ export async function getAgendaData(from: string, to: string): Promise<AgendaDat
     status: b.status,
     startsAt: b.starts_at,
     endsAt: b.ends_at,
+    customerId: b.customer_id,
     customerName: b.customers?.full_name ?? null,
     customerPhone: b.customers?.phone_e164 ?? null,
     priceCents: b.price_cents,

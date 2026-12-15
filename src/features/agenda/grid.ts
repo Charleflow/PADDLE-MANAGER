@@ -12,6 +12,7 @@ export type AgendaBooking = {
   status: "confirmed" | "completed" | "no_show" | "cancelled";
   startsAt: string;
   endsAt: string;
+  customerId: string | null;
   customerName: string | null;
   customerPhone: string | null;
   priceCents: number | null;

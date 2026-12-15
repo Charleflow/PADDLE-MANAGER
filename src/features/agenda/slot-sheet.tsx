@@ -63,7 +63,13 @@ function SlotDetail({
         b.kind === "reservation" ? (
           <div key={b.id} className="grid gap-3 rounded-lg border p-4">
             <div className="flex items-center justify-between gap-2">
-              <p className="font-semibold">{b.customerName}</p>
+              {b.customerId ? (
+                <Link href={`/clientes/${b.customerId}`} className="font-semibold hover:underline">
+                  {b.customerName}
+                </Link>
+              ) : (
+                <p className="font-semibold">{b.customerName}</p>
+              )}
               <Badge>Confirmada</Badge>
             </div>
             <p className="text-muted-foreground text-sm tabular-nums">

@@ -81,6 +81,7 @@ describe("grilla de turnos", () => {
     startsAt: "2026-12-15T21:00:00Z", // 18:00 Jujuy
     endsAt: "2026-12-15T23:00:00Z",
     customerName: "Martina",
+    customerId: null,
     customerPhone: null,
     priceCents: 3000000,
     paidCents: 0,
