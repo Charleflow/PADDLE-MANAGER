@@ -12,7 +12,7 @@ Supabase (PostgreSQL + Auth) · Vercel.
 | --- | --- | --- |
 | 0 | Base del proyecto | ✅ |
 | 1 | Base de datos (tablas, reglas, RLS) | ✅ |
-| 2 | Login y permisos | Pendiente |
+| 2 | Login y permisos | ✅ |
 | 3 | Canchas y configuración | Pendiente |
 | 4 | Agenda | Pendiente |
 | 5 | Clientes | Pendiente |
@@ -51,6 +51,25 @@ Para probar en celular: en el navegador de la computadora abrí las herramientas
 (F12) y activá la vista de dispositivo móvil.
 
 También podés abrir http://localhost:3000/api/health, que responde un JSON con `"ok": true`.
+
+## Cómo probar el login (paso 2)
+
+Con la base local levantada y `.env.local` completo (ver "Base de datos local"):
+
+```bash
+npm run dev
+```
+
+1. Abrí http://localhost:3000: te manda a `/login`.
+2. Entrá con `dueno@padel.local` / `padel-local-123`. Vas al inicio con los turnos de hoy.
+3. En Configuración > Usuarios probá cambiar roles. Si intentás quitarte el rol de dueño, el sistema lo
+   impide: siempre tiene que quedar un dueño activo.
+4. Salí y entrá con `recepcion@padel.local`: no ves Estadísticas ni Configuración, y si escribís
+   `/configuracion` en la barra te devuelve al inicio con un aviso.
+5. Para ver la versión celular, abrí las herramientas de desarrollo (F12) y activá la vista móvil.
+
+**Recuperar contraseña en local:** los emails no salen a Internet; los ves en Mailpit,
+http://127.0.0.1:54324.
 
 ## Cómo probar
 
@@ -151,6 +170,15 @@ tests/unit/       tests de Vitest
 ```
 
 Arquitectura completa: ver el documento "Padel Manager: arquitectura y estructura".
+
+## Al pasar a producción (paso 11)
+
+En el panel de Supabase del proyecto real:
+
+- Authentication > Sign In / Providers: desactivar "Allow new users to sign up".
+- Authentication > URL Configuration: poner la URL de Vercel como Site URL y agregar
+  `https://<tu-dominio>/auth/confirmar` en Redirect URLs.
+- El primer usuario que crees queda como dueño.
 
 ## Convenciones
 

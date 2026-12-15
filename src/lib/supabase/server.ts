@@ -1,5 +1,6 @@
 import "server-only";
 import { createServerClient } from "@supabase/ssr";
+import { io } from "next/cache";
 import { cookies } from "next/headers";
 import { getPublicEnv } from "@/lib/env";
 import type { Database } from "@/types/database.types";
@@ -10,6 +11,9 @@ import type { Database } from "@/types/database.types";
  * Crear uno nuevo en cada pedido; no guardarlo en una variable global.
  */
 export async function createClient() {
+  // Supabase Auth lee la hora actual para validar la sesión: esto le indica
+  // a Next.js que todo lo que sigue se calcula en cada pedido, no al compilar.
+  await io();
   const env = getPublicEnv();
   const cookieStore = await cookies();
 
