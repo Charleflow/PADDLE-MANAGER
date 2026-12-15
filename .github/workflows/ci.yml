@@ -1,0 +1,48 @@
+# Revisión automática en cada push y pull request: si algo falla, GitHub lo marca en rojo
+# y no conviene pasarlo a main. No usa ninguna clave: corre contra una base local.
+name: Revisión
+
+on:
+  push:
+    branches: [main, "paso-*"]
+  pull_request:
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  app:
+    name: Código (lint, tipos, pruebas, compilación)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - run: npm run lint
+      - run: npm run typecheck
+      - run: npm test
+      - run: npm run build
+
+  database:
+    name: Base de datos (migraciones y pgTAP)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - name: Levantar Supabase local
+        run: npx supabase start -x studio,imgproxy,storage-api,realtime,edge-runtime,logflare,vector,supavisor,mailpit
+      - name: Pruebas de la base
+        run: npx supabase test db
+      - name: Los tipos generados coinciden con las migraciones
+        run: |
+          npx supabase gen types typescript --local > /tmp/database.types.ts
+          diff -q <(grep -v '^\s*$' /tmp/database.types.ts) <(grep -v '^\s*$' src/types/database.types.ts) \
+            || (echo "src/types/database.types.ts está desactualizado: corré npm run db:types" && exit 1)

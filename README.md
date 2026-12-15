@@ -21,7 +21,7 @@ Supabase (PostgreSQL + Auth) · Vercel.
 | 8 | Pagos | ✅ |
 | 9 | Dashboard y estadísticas | ✅ |
 | 10 | WhatsApp (preparación) | ✅ |
-| 11 | Despliegue | Pendiente |
+| 11 | Despliegue | ✅ Listo para publicar: seguí [docs/DESPLIEGUE.md](docs/DESPLIEGUE.md) |
 
 ## Requisitos
 
@@ -319,14 +319,10 @@ Arquitectura completa: ver el documento "Padel Manager: arquitectura y estructur
 
 ## Al pasar a producción (paso 11)
 
-En el panel de Supabase del proyecto real:
+La guía completa, paso a paso, está en [docs/DESPLIEGUE.md](docs/DESPLIEGUE.md): crear el proyecto en
+Supabase, subir las migraciones, crear el usuario del dueño, publicar en Vercel y comprobar que funciona.
 
-- Authentication > Sign In / Providers: desactivar "Allow new users to sign up".
-- Authentication > URL Configuration: poner la URL de Vercel como Site URL y agregar
-  `https://<tu-dominio>/auth/confirmar` en Redirect URLs.
-- El primer usuario que crees queda como dueño.
-- WhatsApp (opcional): cargar en Vercel las variables `WHATSAPP_*` y `SUPABASE_SECRET_KEY`, y seguir
-  Configuración › WhatsApp.
+En GitHub › Actions corre una revisión automática en cada rama (`.github/workflows/ci.yml`).
 
 ## Convenciones
 
